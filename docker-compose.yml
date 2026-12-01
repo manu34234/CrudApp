@@ -1,0 +1,37 @@
+services:
+  frontend:
+    build:
+      context: ./front/react-jwt-auth
+    ports:
+      - "3100:3000"
+    depends_on:
+      - backend
+    restart: on-failure
+
+  backend:
+    build:
+      context: .
+    ports:
+      - "4000:4000"
+    environment:
+      PORT: "4000"
+      DB_URL: "mongodb://mongodb:27017/crud-mean"
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    restart: on-failure
+
+  mongodb:
+    image: mongo:6
+    ports:
+      - "27018:27017"
+    volumes:
+      - mongodb-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  mongodb-data:

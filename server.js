@@ -70,6 +70,6 @@ herosRoutes(router);
 authRoutes(router);
 
 
-app.listen(config.PORT, (req, res) => {
-    console.log(`Server is running on ${config.PORT} port.`);
+app.listen(config.PORT, '0.0.0.0', () => {
+    console.log(`Server is running on 0.0.0.0:${config.PORT}`);
 })

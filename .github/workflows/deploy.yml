@@ -1,0 +1,45 @@
+name: Deploy CRUD application
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  test:
+    runs-on: self-hosted
+    steps:
+      - name: Copiar codigo
+        uses: actions/checkout@v4
+
+      - name: Ejecutar tests del backend
+        run: |
+          docker run --rm \
+            --user "$(id -u):$(id -g)" \
+            -e HOME=/tmp \
+            -v "$PWD":/app \
+            -w /app \
+            node:18 \
+            sh -c "npm install && npm test"
+
+  build:
+    needs: test
+    runs-on: self-hosted
+    steps:
+      - name: Copiar codigo
+        uses: actions/checkout@v4
+
+      - name: Construir imagenes
+        run: docker compose build --no-cache
+
+  deploy:
+    needs: build
+    runs-on: self-hosted
+    steps:
+      - name: Copiar codigo
+        uses: actions/checkout@v4
+
+      - name: Construir contenedores
+        run: |
+          docker compose down -v --rmi all || true
+          docker compose up -d --build

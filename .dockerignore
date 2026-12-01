@@ -1,0 +1,7 @@
+node_modules
+front
+.git
+.github
+public
+tests
+npm-debug.log

@@ -57,7 +57,7 @@ export function signin(req, res) {
         });
       }
 
-      var token = jsonwebtoken.sign({ id: user.id }, secret, {
+      var token = jwt.sign({ id: user.id }, secret, {
         expiresIn: 86400 // 24 hours
       });
 
